@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big 5 Chuyên Sâu — Trắc Nghiệm Tính Cách OCEAN &amp; 30 Khía Cạnh</title>
+  <meta name="description" content="Đánh giá tính cách khoa học Big 5 (OCEAN + 30 khía cạnh) chuẩn hóa theo bách phân vị dân số, hỗ trợ chia sẻ liên kết không cần máy chủ và phân tích cộng hưởng 2 người." />
+
+  <!-- Inter Font (Full Vietnamese Support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- html2canvas CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <!-- LZ-String CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .question-card {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .question-card.is-active {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .likert-btn {
+      transition: all 0.15s ease;
+    }
+
+    .likert-btn[aria-pressed="true"] {
+      background-color: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.35);
+    }
+
+    .accordion-chevron {
+      transition: transform 0.2s ease;
+    }
+
+    .accordion-open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .results-tab-btn {
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .results-tab-btn[aria-selected="true"] {
+      background-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.32);
+    }
+
+    .results-tab-btn[aria-selected="true"] .tab-pill-badge {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .toast-enter {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button id="nav-home-btn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:bg-indigo-700 transition-colors">
+          B5
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-bold text-slate-900 leading-tight tracking-tight">Big 5 Psychometrics</div>
+          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">Mô hình OCEAN &amp; 30 Khía Cạnh</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="nav-my-result-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Hồ sơ của bạn</span>
+        </button>
+        <button id="nav-compare-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>So sánh 2 hồ sơ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: LANDING & INTRO SCREEN                                      -->
+    <!-- =================================================================== -->
+    <section id="view-landing" class="space-y-7">
+
+      <!-- Compare Intent Banner (shown if redirected from a friend's #r= link) -->
+      <div id="compare-intent-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          </div>
+          <div>
+            <p id="compare-intent-text" class="text-sm sm:text-base font-semibold text-emerald-950"></p>
+            <p class="text-xs sm:text-sm text-emerald-800/80 mt-0.5">Hoàn thành bài đánh giá bên dưới để mở ngay bảng phân tích cộng hưởng &amp; đối chiếu hai hồ sơ.</p>
+          </div>
+        </div>
+        <button id="compare-intent-cancel" type="button" class="text-xs font-medium text-emerald-700 hover:text-emerald-900 underline self-start sm:self-center shrink-0">Hủy so sánh</button>
+      </div>
+
+      <!-- Resume Unfinished Progress Banner -->
+      <div id="resume-banner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-indigo-950">Tiếp tục bài làm dở</h2>
+            <p id="resume-meta" class="text-xs sm:text-sm text-indigo-800/85 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="btn-resume-quiz" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            Tiếp tục ngay
+          </button>
+          <button id="btn-discard-quiz" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-sm font-medium transition-colors">
+            Xóa bản nháp
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Section -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100 mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+            Chuẩn hóa bách phân vị theo khung tâm lý học IPIP 30-Facet
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Khám phá bản đồ tính cách <span class="text-indigo-600">Big 5 (OCEAN)</span> ở cấp độ 30 khía cạnh chuyên sâu
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed mt-4">
+            Đo lường chuẩn xác 5 miền tính cách cốt lõi cùng 30 khía cạnh hành vi chi tiết, quy đổi sang bách phân vị dân số trưởng thành và điểm chuẩn <code class="px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded text-xs font-semibold">Z-score</code>. Toàn bộ dữ liệu được tính toán 100% trên trình duyệt của bạn, đảm bảo riêng tư tuyệt đối.
+          </p>
+        </div>
+
+        <!-- Optional Display Name -->
+        <div class="mt-7 pt-7 border-t border-slate-100">
+          <label for="input-nickname" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Tên hiển thị / Biệt danh <span class="font-normal text-slate-400">(không bắt buộc)</span>
+          </label>
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center max-w-xl">
+            <input
+              id="input-nickname"
+              type="text"
+              maxlength="40"
+              placeholder="Ví dụ: Minh Anh (để trống sẽ hiển thị là &quot;Bạn&quot;)"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
+            />
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5">Tên này chỉ xuất hiện trên thẻ ảnh kết quả, đường dẫn chia sẻ và bảng so sánh 2 người.</p>
+        </div>
+
+        <!-- Mode Selector Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-7">
+          <!-- Short Mode -->
+          <div class="group rounded-2xl border border-slate-200 hover:border-indigo-400 bg-slate-50/50 hover:bg-white p-6 flex flex-col justify-between transition-all hover:shadow-md">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-200/80 text-slate-700 text-xs font-semibold">
+                  60 câu • ~6 phút
+                </span>
+                <span class="text-xs font-medium text-slate-500">2 câu / khía cạnh</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Bản Tiêu Chuẩn</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Cân bằng hoàn hảo giữa tốc độ và độ chính xác (30 câu xuôi – 30 câu đảo ngược). Phù hợp để nắm nhanh bức tranh toàn cảnh 5 miền và 30 khía cạnh.
+              </p>
+            </div>
+            <button id="btn-start-short" type="button" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+              <span>Bắt đầu Bản Tiêu Chuẩn</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+
+          <!-- Deep Mode -->
+          <div class="group rounded-2xl border-2 border-indigo-600/90 bg-indigo-50/30 hover:bg-white p-6 flex flex-col justify-between transition-all shadow-sm hover:shadow-md relative">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
+                  120 câu • ~12 phút
+                </span>
+                <span class="text-xs font-semibold text-indigo-700">Khuyên dùng • 4 câu / khía cạnh</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Bản Chuyên Sâu</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Độ tin cậy tâm lý học tối đa với trọn bộ 4 mệnh đề cân bằng cho từng khía cạnh, giảm nhiễu ngẫu nhiên và phân tách sắc nét các nét tính cách tinh vi.
+              </p>
+            </div>
+            <button id="btn-start-deep" type="button" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+              <span>Bắt đầu Bản Chuyên Sâu</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Utility Actions -->
+        <div class="mt-7 pt-6 border-t border-slate-100 flex flex-wrap items-center gap-3">
+          <button id="btn-demo-fill" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-sm font-medium transition-colors">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+            <span>Điền mẫu ngẫu nhiên (Demo)</span>
+          </button>
+
+          <button id="btn-open-compare-two" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold transition-colors">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span>So sánh 2 hồ sơ</span>
+          </button>
+
+          <button id="btn-view-saved-result" type="button" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-semibold transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            <span>Xem kết quả gần nhất của bạn</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scientific Pillars Footer Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1.5">01 • Chuẩn Bách Phân Vị</div>
+          <p class="text-sm text-slate-600 leading-relaxed">So sánh điểm trung bình của bạn với phân phối dân số trưởng thành qua hàm phân phối chuẩn <span class="font-medium text-slate-800">Normal CDF</span>, không gán nhãn nhị phân cứng nhắc.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1.5">02 • Chia Sẻ Không Máy Chủ</div>
+          <p class="text-sm text-slate-600 leading-relaxed">Mọi hồ sơ được nén gọn ngay vào đường dẫn <code class="text-xs bg-slate-100 px-1 py-0.5 rounded">#r=...</code> bằng LZ-String — chia sẻ tức thì mà không lưu dữ liệu cá nhân lên máy chủ.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1.5">03 • Phân Tích Cộng Hưởng</div>
+          <p class="text-sm text-slate-600 leading-relaxed">Đối chiếu hai hồ sơ bằng biểu đồ radar kép, bóc tách điểm đồng điệu, độ lệch <span class="font-medium text-slate-800">Δ</span> và động lực phối hợp trong công việc lẫn giao tiếp.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: SMOOTH ASSESSMENT FLOW                                      -->
+    <!-- =================================================================== -->
+    <section id="view-quiz" class="hidden space-y-6">
+
+      <!-- Sticky Progress Header -->
+      <div class="sticky top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-slate-50/95 backdrop-blur">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span id="quiz-mode-badge" class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold"></span>
+              <span id="quiz-progress-text" class="text-sm font-bold text-slate-900">Câu 0/120</span>
+              <span id="quiz-page-indicator" class="text-xs text-slate-500 hidden sm:inline">• Trang 1/20</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="quiz-compare-reminder" class="hidden text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+              <span id="quiz-progress-percent" class="text-sm font-bold text-indigo-600 tabular-nums">0%</span>
+              <button id="btn-quiz-exit" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors">Lưu &amp; Thoát</button>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 text-[11px] text-slate-500">
+            <span>Phím tắt: nhấn <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-slate-700">1</kbd>–<kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-slate-700">5</kbd> để chọn, <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-slate-700">Enter</kbd> sang trang kế tiếp</span>
+            <span class="hidden sm:inline text-emerald-600 font-medium">✓ Tự động lưu tiến độ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Container (6 per page) -->
+      <div id="quiz-questions-container" class="space-y-4"></div>
+
+      <!-- Pagination Controls -->
+      <div class="flex items-center justify-between pt-2 pb-6">
+        <button id="btn-quiz-prev" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg>
+          <span>Trang trước</span>
+        </button>
+
+        <button id="btn-quiz-next" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          <span>Trang tiếp theo</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: DEEP INDIVIDUAL RESULTS DASHBOARD                           -->
+    <!-- =================================================================== -->
+    <section id="view-results" class="hidden space-y-6">
+
+      <!-- Shared Link Visitor Banner -->
+      <div id="shared-result-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          </div>
+          <div>
+            <p id="shared-result-banner-title" class="text-sm sm:text-base font-bold text-emerald-950"></p>
+            <p class="text-xs sm:text-sm text-emerald-800/80">Hồ sơ được giải mã trực tiếp từ liên kết chia sẻ.</p>
+          </div>
+        </div>
+        <button id="shared-result-banner-cta" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0"></button>
+      </div>
+
+      <!-- Profile Header & Action Toolbar -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span id="result-meta-badge" class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold"></span>
+              <span id="result-date-text" class="text-xs text-slate-500"></span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Hồ sơ tính cách của <span id="result-user-name" class="text-indigo-600">Bạn</span>
+            </h1>
+          </div>
+
+          <!-- Action Toolbar -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-result-link" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Sao chép link kết quả</span>
+            </button>
+
+            <button id="btn-compare-with-other" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+              <span>So sánh với người khác</span>
+            </button>
+
+            <button id="btn-export-png" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition-colors">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Xuất thẻ ảnh (PNG)</span>
+            </button>
+
+            <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition-colors">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Tải dữ liệu (.JSON)</span>
+            </button>
+
+            <button id="btn-copy-ai-prompt" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs sm:text-sm font-semibold transition-colors">
+              <svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              <span>Sao chép dữ liệu để hỏi AI tư vấn sâu</span>
+            </button>
+
+            <button id="btn-retake-test" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs sm:text-sm font-medium transition-colors">
+              Làm bài mới
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Archetype Hero Banner -->
+      <div id="result-archetype-hero"></div>
+
+      <!-- Radar Chart + Quick Insights Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Biểu đồ Radar Bách phân vị OCEAN</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Đối chiếu trực tiếp với đường nét đứt chuẩn trung bình dân số (50%)</p>
+            </div>
+          </div>
+          <div class="relative w-full max-w-[440px] mx-auto aspect-square">
+            <canvas id="individual-radar-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 mb-1">Tổng quan điểm nổi bật</h2>
+            <p class="text-xs text-slate-500 mb-5">Tóm lược nhanh 5 miền tính cách và các khía cạnh nổi trội nhất.</p>
+            <div id="result-highlights-container" class="space-y-4"></div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
+            <strong class="text-slate-700">Lưu ý đọc chỉ số:</strong> Bách phân vị <span class="font-semibold text-slate-700">75%</span> có nghĩa là điểm của bạn cao hơn khoảng 75% dân số trưởng thành ở đặc điểm đó. Không có miền điểm nào là "tốt" hay "xấu" tuyệt đối — mỗi mức điểm đều có thế mạnh và điểm mù riêng tùy bối cảnh.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabbed Deep-Dive Navigation -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-1.5">
+        <div id="results-tab-bar" role="tablist" aria-label="Các góc nhìn phân tích hồ sơ Big 5" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
+          <button
+            id="tab-btn-facets"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="tab-panel-facets"
+            data-tab="facets"
+            class="results-tab-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <span class="truncate">Hồ sơ 30 Khía Cạnh</span>
+            <span class="tab-pill-badge px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">30</span>
+          </button>
+
+          <button
+            id="tab-btn-deep-analysis"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-deep-analysis"
+            data-tab="deep-analysis"
+            class="results-tab-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <span class="truncate">Phân tích Chuyên sâu &amp; Nội tâm</span>
+            <span id="tab-badge-paradoxes" class="tab-pill-badge px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[11px] font-bold shrink-0">Điểm mù</span>
+          </button>
+
+          <button
+            id="tab-btn-careers"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-careers"
+            data-tab="careers"
+            class="results-tab-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <span class="truncate">Định hướng Nghề nghiệp</span>
+            <span class="tab-pill-badge px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold shrink-0">Top 6</span>
+          </button>
+
+          <button
+            id="tab-btn-growth"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-growth"
+            data-tab="growth"
+            class="results-tab-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <span class="truncate">Lộ trình Phát triển Cá nhân</span>
+            <span class="tab-pill-badge px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 text-[11px] font-bold shrink-0">4 bước</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB PANEL 1: 5 OCEAN Domains & 30 Facets -->
+      <div id="tab-panel-facets" role="tabpanel" aria-labelledby="tab-btn-facets" class="results-tab-panel space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Phân tích chuyên sâu 5 miền &amp; 30 khía cạnh</h2>
+          <span class="text-xs font-medium text-slate-500">Sắp xếp từ bách phân vị cao nhất đến thấp nhất</span>
+        </div>
+        <div id="domain-cards-container" class="space-y-4"></div>
+      </div>
+
+      <!-- TAB PANEL 2: Deep Psychometric Synthesis & Internal Paradoxes -->
+      <div id="tab-panel-deep-analysis" role="tabpanel" aria-labelledby="tab-btn-deep-analysis" class="results-tab-panel hidden space-y-6">
+        <div id="deep-analysis-content" class="space-y-6"></div>
+      </div>
+
+      <!-- TAB PANEL 3: Career Direction (Top 6 + Caution Collapsible + All 28) -->
+      <div id="tab-panel-careers" role="tabpanel" aria-labelledby="tab-btn-careers" class="results-tab-panel hidden space-y-6">
+        <div id="careers-tab-content" class="space-y-6"></div>
+      </div>
+
+      <!-- TAB PANEL 4: Personal Development Playbook -->
+      <div id="tab-panel-growth" role="tabpanel" aria-labelledby="tab-btn-growth" class="results-tab-panel hidden space-y-6">
+        <div id="growth-tab-content" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: 2-PERSON COMPARISON & SYNERGY DASHBOARD                     -->
+    <!-- =================================================================== -->
+    <section id="view-compare" class="hidden space-y-6">
+
+      <!-- Header Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold mb-2">
+              Phân tích Cộng hưởng &amp; Tương tác 2 Hồ sơ
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+                <span id="compare-name-a" class="text-indigo-700"></span>
+              </span>
+              <span class="text-slate-400 font-normal text-lg">×</span>
+              <span class="inline-flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+                <span id="compare-name-b" class="text-emerald-700"></span>
+              </span>
+            </h1>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1.5">
+              <span id="compare-meta-a"></span>
+              <span>•</span>
+              <span id="compare-meta-b"></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-compare-link" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Sao chép link so sánh</span>
+            </button>
+            <button id="btn-swap-profiles" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium transition-colors">
+              Đổi vị trí A/B
+            </button>
+            <button id="btn-compare-new" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-semibold transition-colors">
+              Đổi cặp so sánh
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-3 text-xs">
+          <button id="btn-view-profile-a" type="button" class="text-indigo-600 hover:text-indigo-800 font-semibold hover:underline"></button>
+          <span class="text-slate-300">|</span>
+          <button id="btn-view-profile-b" type="button" class="text-emerald-600 hover:text-emerald-800 font-semibold hover:underline"></button>
+        </div>
+      </div>
+
+      <!-- Dual Radar + Side-by-Side OCEAN Bars -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+          <h2 class="text-base font-bold text-slate-900">Biểu đồ Radar Kép (OCEAN)</h2>
+          <p class="text-xs text-slate-500 mt-0.5 mb-4">Chồng lớp bách phân vị của hai hồ sơ trên cùng hệ quy chiếu 1–99%</p>
+          <div class="relative w-full max-w-[420px] mx-auto aspect-square">
+            <canvas id="compare-radar-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+          <h2 class="text-base font-bold text-slate-900">Đối chiếu 5 miền tính cách</h2>
+          <p class="text-xs text-slate-500 mt-0.5 mb-5">Độ chênh lệch bách phân vị (<code class="px-1 py-0.5 bg-slate-100 rounded text-[11px]">Δ</code>) trên từng trục chính</p>
+          <div id="compare-domain-bars" class="space-y-5"></div>
+        </div>
+      </div>
+
+      <!-- Top 3 Synergies & Top 3 Differences -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">✓</div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Top 3 Điểm Cộng Hưởng</h2>
+              <p class="text-xs text-slate-500">Những vùng tính cách đồng điệu nhất giữa hai người</p>
+            </div>
+          </div>
+          <div id="compare-synergies-list" class="space-y-3.5"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">Δ</div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Top 3 Khác Biệt Đáng Chú Ý</h2>
+              <p class="text-xs text-slate-500">Khoảng cách lớn nhất — vừa là nguồn bổ trợ vừa cần lưu tâm</p>
+            </div>
+          </div>
+          <div id="compare-differences-list" class="space-y-3.5"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Teamwork & Communication Insights -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold text-slate-900">Động lực Phối hợp, Giao tiếp &amp; Xử lý Xung đột</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Phân tích thực tế dựa trên tổ hợp các miền tính cách cốt lõi (tâm lý học hành vi, không mang tính tử vi/định mệnh).</p>
+        </div>
+        <div id="compare-dynamics-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Expandable 30-Facet Comparison Matrix -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <button id="compare-facets-accordion-btn" type="button" class="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Bảng đối chiếu chi tiết toàn bộ 30 khía cạnh</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Nhấn để mở rộng và xem độ lệch từng khía cạnh nhỏ theo 5 miền</p>
+          </div>
+          <svg class="accordion-chevron w-5 h-5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="compare-facets-container" class="hidden border-t border-slate-100 p-6 space-y-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Big 5 Psychometrics • Lấy cảm hứng từ khung công cộng IPIP 30-Facet.</span>
+      <span>Mọi tính toán chạy hoàn toàn cục bộ trên trình duyệt — không thu thập dữ liệu cá nhân.</span>
+    </div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 1: COMPARE TWO PROFILES / COMPARE WITH FRIEND OR JSON         -->
+  <!-- =================================================================== -->
+  <div id="modal-compare" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl w-full max-w-xl p-6 sm:p-7 relative my-8">
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div>
+          <h3 id="modal-compare-title" class="text-lg font-bold text-slate-900">So sánh 2 hồ sơ tính cách</h3>
+          <p id="modal-compare-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Dán đường dẫn chia sẻ (<code class="text-xs bg-slate-100 px-1 rounded">#r=...</code>) hoặc tải tệp <code class="text-xs bg-slate-100 px-1 rounded">.json</code> đã xuất.</p>
+        </div>
+        <button id="btn-close-compare-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Slot A -->
+        <div id="compare-slot-a-wrapper" class="rounded-2xl border border-indigo-200/80 bg-indigo-50/30 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="input-link-a" class="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              Hồ sơ A (Màu Chàm)
+            </label>
+            <button id="btn-use-my-profile-a" type="button" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+              Dùng hồ sơ của tôi
+            </button>
+          </div>
+          <input id="input-link-a" type="text" placeholder="Dán link kết quả (#r=...) của Hồ sơ A" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label class="inline-flex items-center gap-1.5 text-slate-600 hover:text-indigo-700 font-medium cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Hoặc chọn tệp .JSON</span>
+              <input id="input-file-a" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <span id="file-status-a" class="text-indigo-700 font-medium truncate max-w-[220px]"></span>
+          </div>
+        </div>
+
+        <!-- Slot B -->
+        <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/30 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="input-link-b" class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Hồ sơ B (Màu Ngọc lục bảo)
+            </label>
+            <button id="btn-use-my-profile-b" type="button" class="hidden text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline">
+              Dùng hồ sơ của tôi
+            </button>
+          </div>
+          <input id="input-link-b" type="text" placeholder="Dán link kết quả (#r=...) của bạn bè hoặc quá khứ" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label class="inline-flex items-center gap-1.5 text-slate-600 hover:text-emerald-700 font-medium cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Hoặc chọn tệp .JSON (so sánh lịch sử)</span>
+              <input id="input-file-b" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <span id="file-status-b" class="text-emerald-700 font-medium truncate max-w-[220px]"></span>
+          </div>
+        </div>
+
+        <p id="compare-modal-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="btn-cancel-compare-modal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">Hủy</button>
+          <button id="btn-submit-compare" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            Phân tích so sánh ngay
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 2: PNG SUMMARY CARD PREVIEW & DOWNLOAD                        -->
+  <!-- =================================================================== -->
+  <div id="modal-png" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-2xl p-5 sm:p-6 my-8">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Xem trước thẻ kết quả (PNG)</h3>
+          <p class="text-xs text-slate-500">Thẻ tóm tắt độ phân giải cao sẵn sàng tải xuống và chia sẻ.</p>
+        </div>
+        <button id="btn-close-png-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Scrollable wrapper for crisp capture card -->
+      <div class="overflow-x-auto pb-2 flex justify-center">
+        <div id="png-card-capture" class="w-[650px] shrink-0 bg-gradient-to-br from-white via-slate-50 to-indigo-50/60 rounded-2xl border border-slate-200 p-7 text-slate-800">
+          <div id="png-card-content"></div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-3">
+        <button id="btn-cancel-png-modal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">Đóng</button>
+        <button id="btn-download-png" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Tải xuống ảnh PNG</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main ES6 Application Module -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
